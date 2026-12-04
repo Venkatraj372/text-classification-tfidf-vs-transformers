@@ -117,6 +117,8 @@ def main():
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--max-len", type=int, default=256)
     parser.add_argument("--batch-size", type=int, default=16, help="use 8 on a 4 GB GPU if you run out of memory")
+    parser.add_argument("--output", default="results_distilbert.json",
+                        help="results file; use a different name to keep several runs, e.g. results_distilbert_512.json")
     args = parser.parse_args()
 
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
@@ -125,9 +127,10 @@ def main():
     result = run(model, tokenizer, args.train_size, args.test_size, args.epochs, args.max_len, args.batch_size)
     print(f"\nDistilBERT test accuracy: {result['test_acc']:.4f} "
           f"({result['train_size']:,} train / {result['test_size']:,} test, {result['minutes']} min on {result['device']})")
-    with open("results_distilbert.json", "w") as f:
+    result["batch_size"] = args.batch_size
+    with open(args.output, "w") as f:
         json.dump(result, f, indent=2)
-    print("Saved results_distilbert.json. Re-run train.py to add it to the learning-curve plot.")
+    print(f"Saved {args.output}. Run plot_results.py to add it to the charts.")
 
 
 if __name__ == "__main__":

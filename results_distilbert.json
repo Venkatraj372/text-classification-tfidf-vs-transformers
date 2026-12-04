@@ -5,7 +5,8 @@
   "epochs": 1,
   "max_len": 256,
   "lr": 2e-05,
-  "test_acc": 0.9079,
-  "minutes": 5.6,
-  "device": "cuda"
+  "test_acc": 0.9075,
+  "minutes": 5.7,
+  "device": "cuda",
+  "batch_size": 16
 }

@@ -2,6 +2,7 @@
 
 After running finetune_distilbert.py, run:  python plot_results.py
 """
+import glob
 import json
 import os
 
@@ -12,7 +13,9 @@ import matplotlib.pyplot as plt
 
 def main():
     r = json.load(open("results.json"))
-    db = json.load(open("results_distilbert.json")) if os.path.exists("results_distilbert.json") else None
+    # every DistilBERT run: results_distilbert.json, results_distilbert_512.json, ...
+    runs = sorted((json.load(open(p)) for p in glob.glob("results_distilbert*.json")), key=lambda run: run["test_acc"])
+    label = lambda r: f"DistilBERT, fine-tuned ({r['max_len']} tokens, {r['epochs']} epoch{'s' if r['epochs'] > 1 else ''})"
     curve = r["learning_curve_tfidf"]
     tiny = next(m for m in r["models"] if m["model"].startswith("Tiny transformer"))
 
@@ -20,9 +23,9 @@ def main():
     ax.plot([c["train_size"] for c in curve], [c["test_acc"] for c in curve], "o-", label="TF-IDF + logistic regression")
     ax.scatter([r["n_train"]], [tiny["test_acc"]], marker="s", s=60, color="#C44E52", zorder=3,
                label=f"Tiny transformer from scratch ({tiny['test_acc']:.1%})")
-    if db:
-        ax.scatter([db["train_size"]], [db["test_acc"]], marker="*", s=200, color="#8172B3", zorder=3,
-                   label=f"Pretrained DistilBERT, fine-tuned ({db['test_acc']:.1%})")
+    for run, colour in zip(runs, ["#B39DDB", "#8172B3", "#5E35B1"]):
+        ax.scatter([run["train_size"]], [run["test_acc"]], marker="*", s=200, color=colour, zorder=3,
+                   label=f"{label(run)}: {run['test_acc']:.1%}")
     ax.set_xscale("log")
     ax.set_xlabel("Training reviews")
     ax.set_ylabel("Test accuracy")
@@ -33,8 +36,8 @@ def main():
     plt.close(fig)
 
     models = [(m["model"].split(" [")[0].replace(" (C=16)", ""), m["test_acc"]) for m in r["models"]]
-    if db:
-        models.append((f"DistilBERT, pretrained + fine-tuned", db["test_acc"]))
+    for run in runs:
+        models.append((label(run), run["test_acc"]))
     models.sort(key=lambda x: x[1])
     fig, ax = plt.subplots(figsize=(7.5, 3.8))
     colours = ["#8172B3" if "DistilBERT" in n else "#C44E52" if "transformer" in n.lower()
@@ -49,8 +52,7 @@ def main():
     fig.tight_layout()
     fig.savefig("plots/model_comparison.png", dpi=150)
     plt.close(fig)
-    print("Saved plots/learning_curve.png and plots/model_comparison.png"
-          + (" (including DistilBERT)" if db else " (DistilBERT not run yet)"))
+    print(f"Saved plots/learning_curve.png and plots/model_comparison.png ({len(runs)} DistilBERT run(s))")
 
 
 if __name__ == "__main__":
