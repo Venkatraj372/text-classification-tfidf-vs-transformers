@@ -1,15 +1,4 @@
-"""
-Fine-tune PRETRAINED DistilBERT on the same IMDB split as train.py.
 
-Best run on a GPU. Free option: Google Colab -> Runtime -> Change runtime type -> T4 GPU, then:
-    !git clone https://github.com/<you>/<this-repo>.git && cd <this-repo>
-    !pip install -q transformers
-    !python finetune_distilbert.py
-Full data, 1 epoch, max 256 tokens: roughly 15-20 minutes on a T4. Writes results_distilbert.json.
-
-On a CPU-only laptop use a subset, e.g.:  python finetune_distilbert.py --train-size 2000 --test-size 2000
-(about 20-40 minutes), and note in the README that it used less data.
-"""
 import argparse
 import json
 import time
