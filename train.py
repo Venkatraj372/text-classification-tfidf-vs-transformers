@@ -91,7 +91,7 @@ def main():
     print("\n3) Neural models trained from scratch (no pretraining)")
     vocab = Vocab(Xtr)
     ids_tr, ids_te = vocab.encode(Xtr), vocab.encode(Xte)
-    y_tr_t, y_te_t = torch.tensor(ytr), torch.tensor(yte)
+    y_tr_t, y_te_t = torch.tensor(ytr, dtype=torch.long), torch.tensor(yte, dtype=torch.long)
     # hold out 2,000 training reviews for monitoring; the models never train on them
     perm = torch.tensor(np.random.default_rng(1).permutation(len(Xtr)))
     val, fit_idx = perm[:2000], perm[2000:]

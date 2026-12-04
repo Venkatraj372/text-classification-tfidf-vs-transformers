@@ -1,0 +1,11 @@
+{
+  "model": "distilbert-base-uncased",
+  "train_size": 24789,
+  "test_size": 24789,
+  "epochs": 1,
+  "max_len": 256,
+  "lr": 2e-05,
+  "test_acc": 0.9079,
+  "minutes": 5.6,
+  "device": "cuda"
+}

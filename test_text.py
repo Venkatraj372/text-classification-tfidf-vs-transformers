@@ -12,6 +12,7 @@ def test_clean_and_tokenize():
 
 def test_split_has_no_overlap_and_is_balanced():
     train, test = load_split()
+    assert train["label"].dtype == "int64"     # PyTorch losses need int64; Windows defaults to int32
     assert set(train["text"]).isdisjoint(set(test["text"]))       # duplicates removed before splitting
     assert abs(train["label"].mean() - 0.5) < 0.01 and abs(test["label"].mean() - 0.5) < 0.01
 
@@ -56,7 +57,14 @@ def test_distilbert_script_runs_end_to_end_with_a_tiny_local_model():
     tokenizer = PreTrainedTokenizerFast(tokenizer_object=tok, pad_token="[PAD]", unk_token="[UNK]")
     config = DistilBertConfig(vocab_size=len(words), dim=32, n_layers=1, n_heads=2, hidden_dim=64,
                               max_position_embeddings=64, num_labels=2)
-    result = fd.run(DistilBertForSequenceClassification(config), tokenizer, train_size=64, test_size=32,
-                    max_len=16, batch_size=8, device="cpu")
+    # labels arrive as int32 on Windows: make sure that still trains
+    import data
+    original = data.load_split
+    fd.load_split = lambda: tuple(df.astype({"label": "int32"}) for df in original())
+    try:
+        result = fd.run(DistilBertForSequenceClassification(config), tokenizer, train_size=64, test_size=32,
+                        max_len=16, batch_size=8, device="cpu")
+    finally:
+        fd.load_split = original
     assert result["train_size"] == 64 and result["test_size"] == 32
     assert 0.0 <= result["test_acc"] <= 1.0

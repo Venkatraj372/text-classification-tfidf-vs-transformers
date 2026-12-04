@@ -24,7 +24,7 @@ def load_split(test_size=0.5, seed=SEED):
     df["text"] = df["review"].map(clean)
     # clean first, then deduplicate: some reviews differ only in HTML line breaks or spacing
     df = df.drop_duplicates(subset="text").reset_index(drop=True)
-    df["label"] = (df["sentiment"] == "positive").astype(int)
+    df["label"] = (df["sentiment"] == "positive").astype("int64")   # explicit: on Windows "int" means int32
 
     rng = np.random.default_rng(seed)
     test_idx = np.concatenate([
