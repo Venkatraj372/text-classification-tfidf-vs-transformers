@@ -1,0 +1,234 @@
+{
+  "n_train": 24789,
+  "n_test": 24789,
+  "learning_curve_tfidf": [
+    {
+      "train_size": 250,
+      "test_acc": 0.7828
+    },
+    {
+      "train_size": 1000,
+      "test_acc": 0.8517
+    },
+    {
+      "train_size": 4000,
+      "test_acc": 0.8795
+    },
+    {
+      "train_size": 12000,
+      "test_acc": 0.8986
+    },
+    {
+      "train_size": 24789,
+      "test_acc": 0.9085
+    }
+  ],
+  "models": [
+    {
+      "model": "TF-IDF (1-2 grams) + Naive Bayes",
+      "test_acc": 0.8822,
+      "seconds": 21
+    },
+    {
+      "model": "TF-IDF (words) + logistic regression",
+      "test_acc": 0.8923,
+      "seconds": 5
+    },
+    {
+      "model": "TF-IDF (words + bigrams) + logistic regression (C=16)",
+      "test_acc": 0.9085,
+      "seconds": 77
+    },
+    {
+      "model": "Bag of embeddings (no attention) [from scratch]",
+      "test_acc": 0.8768,
+      "seconds": 12,
+      "params": 1280130
+    },
+    {
+      "model": "Tiny transformer (2 layers, 4 heads, d=64) [from scratch]",
+      "test_acc": 0.8553,
+      "seconds": 1368,
+      "params": 1363586
+    }
+  ],
+  "tfidf_best_C": 16,
+  "tfidf_vocabulary": 423893,
+  "top_positive_terms": [
+    [
+      "great",
+      15.41
+    ],
+    [
+      "excellent",
+      13.93
+    ],
+    [
+      "perfect",
+      11.69
+    ],
+    [
+      "wonderful",
+      10.91
+    ],
+    [
+      "loved",
+      9.69
+    ],
+    [
+      "amazing",
+      9.26
+    ],
+    [
+      "brilliant",
+      8.6
+    ],
+    [
+      "superb",
+      8.18
+    ],
+    [
+      "today",
+      8.0
+    ],
+    [
+      "fantastic",
+      7.77
+    ],
+    [
+      "favorite",
+      7.71
+    ],
+    [
+      "best",
+      7.66
+    ],
+    [
+      "highly",
+      7.6
+    ],
+    [
+      "definitely",
+      7.48
+    ],
+    [
+      "love",
+      7.28
+    ]
+  ],
+  "top_negative_terms": [
+    [
+      "worst",
+      -19.3
+    ],
+    [
+      "awful",
+      -16.83
+    ],
+    [
+      "the worst",
+      -15.68
+    ],
+    [
+      "bad",
+      -15.19
+    ],
+    [
+      "boring",
+      -13.88
+    ],
+    [
+      "terrible",
+      -12.99
+    ],
+    [
+      "waste",
+      -12.62
+    ],
+    [
+      "poor",
+      -12.49
+    ],
+    [
+      "nothing",
+      -10.62
+    ],
+    [
+      "dull",
+      -9.99
+    ],
+    [
+      "horrible",
+      -9.81
+    ],
+    [
+      "poorly",
+      -9.58
+    ],
+    [
+      "stupid",
+      -9.02
+    ],
+    [
+      "ridiculous",
+      -8.51
+    ],
+    [
+      "worse",
+      -8.46
+    ]
+  ],
+  "negation_terms": {
+    "not good": -5.42,
+    "not bad": 3.66,
+    "good": 3.93,
+    "bad": -15.19,
+    "worst": -19.3,
+    "must see": 6.91,
+    "waste of": -7.85
+  },
+  "error_rate_long_reviews": 0.0867,
+  "error_rate_other_reviews": 0.0922,
+  "confident_mistakes": [
+    {
+      "true": "positive",
+      "p_positive": 0.001,
+      "text": "This low-budget erotic thriller that has some good points, but a lot more bad one. The plot revolves around a female lawyer trying to clear her lover who is accused of murdering his wife. Being a soft-core film, that entails her going undercover at a strip club and having sex with possible suspects. As plots go for this type of genre, not to bad. The script is okay, and the story makes enough sens"
+    },
+    {
+      "true": "positive",
+      "p_positive": 0.001,
+      "text": "I was really excited about seeing this film. I thought finally Australia had made a good film.. but I was wrong. This was the most pathetic attempt at a slasher film ever. I feel sorry for Molly Ringwald having to come all the way to Australia to make an awful movie. The acting was terrible (especially that Australian guy who was trying to speak in an American accent), and the plot was also pretty"
+    },
+    {
+      "true": "negative",
+      "p_positive": 0.998,
+      "text": "This movie was pure genius. John Waters is brilliant. It is hilarious and I am not sick of it even after seeing it about 20 times since I bought it a few months ago. The acting is great, although Ricki Lake could have been better. And Johnny Depp is magnificent. He is such a beautiful man and a very talented actor. And seeing most of Johnny's movies, this is probably my favorite. I give it 9.5/10."
+    },
+    {
+      "true": "positive",
+      "p_positive": 0.002,
+      "text": "This movie is stuffed full of stock Horror movie goodies: chained lunatics, pre-meditated murder, a mad (vaguely lesbian) female scientist with an even madder father who wears a mask because of his horrible disfigurement, poisoning, spooky castles, werewolves (male and female), adultery, slain lovers, Tibetan mystics, the half-man/half-plant victim of some unnamed experiment, grave robbing, mind c"
+    },
+    {
+      "true": "positive",
+      "p_positive": 0.002,
+      "text": "Simon Wests pg-13 thriller about a babysitter who gets disturbing prank calls while sitting at a mansion is neither original nor exciting enough to be called a good film. Although there are some elements of suspense, good eye candy and decent characters, the film is just another I know what you did last summer, as it falls short of being taken seriously. The performances were alright, but nothing "
+    },
+    {
+      "true": "negative",
+      "p_positive": 0.997,
+      "text": "This has to be one of, if not THE greatest Mob/Crime films of all time. Every thing about this movie is great, the acting in this film is of true quality; Master P's acting skills make you actually believe he is Italian! The cinematography is excellent too, probably the best ever. This movie was great; and I have the brain capacity of an earth worm."
+    },
+    {
+      "true": "negative",
+      "p_positive": 0.996,
+      "text": "'Ernest Saves Christmas' is comedian Ernest's Christmas special film. In this film, Ernest has to find a successor to Santa Claus in order for Christmas to continue. Along the way, he meets a young girl who is a thief and who ends up stealing something very important of Santa's (I won't tell you what that is; you'll just have to watch the film for yourself). Like most Ernest films, there is a lot "
+    },
+    {
+      "true": "positive",
+      "p_positive": 0.004,
+      "text": "This would have worked a lot better if it had been made as \"Mitchell in Malta.\" At least then we would have been spared the sight of Joe Don Baker running around an otherwise scenic Mediterranean locale clad in that ridiculous looking cowboy outfit...not to mention acting like an Old West gunslinger. Mitchell being Mitchell, the film wouldn't have suffered from a lack of gratuitous police brutalit"
+    }
+  ]
+}

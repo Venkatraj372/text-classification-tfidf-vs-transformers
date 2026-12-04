@@ -1,0 +1,5 @@
+__pycache__/
+.pytest_cache/
+IMDB-Dataset.csv
+run.log
+.venv/

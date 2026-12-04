@@ -1,0 +1,8 @@
+numpy
+pandas
+matplotlib
+scikit-learn
+torch
+pytest
+# for finetune_distilbert.py and its test
+transformers
