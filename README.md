@@ -4,26 +4,35 @@ Sentiment analysis on **49,578 IMDB movie reviews**: is a review positive or neg
 
 The question behind it: **when a transformer wins, is it the architecture or the pretraining?**
 
+**Answer: the pretraining, and letting it read the whole review.** Pretrained DistilBERT reached **92.9%**, against 90.8% for TF-IDF and 85.5% for a transformer trained from scratch.
+
 Part of my **30 Days of AI** series. Previous: [Day 7 neural net from scratch](https://github.com/Venkatraj372/neural-network-from-scratch) · [Day 8 CNNs & transfer learning](https://github.com/Venkatraj372/cnn-transfer-learning-pytorch) · [all repos](https://github.com/Venkatraj372?tab=repositories)
 
 ## Results (test set: 24,789 reviews, 50% positive)
 
 ![Model comparison](plots/model_comparison.png)
 
-| Model | Test accuracy | Training time (2-core CPU) |
+| Model | Test accuracy | Training time |
 |---|---|---|
-| TF-IDF (words + bigrams) + Naive Bayes | 88.2% | 21 s |
-| TF-IDF (words) + logistic regression | 89.2% | 5 s |
-| **TF-IDF (words + bigrams) + logistic regression** | **90.8%** | 77 s, including a 3-fold grid search |
-| Bag of word embeddings, trained from scratch | 87.7% | 12 s |
-| Small transformer (2 layers, 4 heads), trained from scratch | 85.5% | 23 min |
-| DistilBERT, pretrained + fine-tuned | *run `finetune_distilbert.py`* | GPU recommended |
+| Small transformer (2 layers, 4 heads), trained from scratch | 85.5% | 23 min (2-core CPU) |
+| Bag of word embeddings, trained from scratch | 87.7% | 12 s (CPU) |
+| TF-IDF (words + bigrams) + Naive Bayes | 88.2% | 21 s (CPU) |
+| TF-IDF (words) + logistic regression | 89.2% | 5 s (CPU) |
+| DistilBERT, pretrained + fine-tuned: first 256 tokens, 1 epoch | 90.8% | 5.7 min (RTX 3050 laptop GPU) |
+| TF-IDF (words + bigrams) + logistic regression | 90.85% | 77 s (CPU), including a 3-fold grid search |
+| **DistilBERT, pretrained + fine-tuned: 512 tokens, 2 epochs** | **92.9%** | 21.7 min (RTX 3050 laptop GPU) |
 
-**The transformer trained from scratch came last.** It took 23 minutes and scored 5 points below a logistic regression that trains in about a minute. With ~23,000 labelled reviews, it has to learn the meaning of English from scratch, and that isn't enough data. TF-IDF builds in a strong, simple assumption (sentiment ≈ which words appear) that suits this task well.
+Three findings:
 
-Pretrained models like DistilBERT have already read billions of words before seeing a single review, and fine-tuning only adapts that knowledge. That's the same lesson as Day 8: **pretraining is what makes transfer work.**
+1. **A transformer trained from scratch came last.** It took 23 minutes and scored 5 points below a logistic regression that trains in about a minute. With ~23,000 labelled reviews, it has to learn the meaning of English from scratch, and that isn't enough data.
+2. **Pretrained DistilBERT reading only 256 tokens merely tied TF-IDF** (90.8% vs 90.85%). About 42% of reviews are longer than 256 tokens, so it never saw their endings, which is often where the verdict is ("…but overall, a waste of time"). TF-IDF reads every word.
+3. **Letting DistilBERT read up to 512 tokens, for 2 epochs, lifted it to 92.9%:** 23% fewer errors than TF-IDF (7.1% vs 9.15% error rate). Only about 13% of reviews exceed 512 tokens.
 
-> **DistilBERT:** my cloud workspace can't download pretrained models from Hugging Face, so `finetune_distilbert.py` is built to run on a free Google Colab GPU, on exactly the same train/test split (steps below). The script is tested end-to-end in `test_text.py` with a tiny, randomly initialised DistilBERT built locally.
+Pretrained models like DistilBERT have already read billions of words before seeing a single review, and fine-tuning only adapts that knowledge. That's the same lesson as Day 8: **pretraining is what makes transfer work.** But setup matters too: a truncated pretrained model was no better than a one-minute baseline.
+
+The trade-off: DistilBERT needed a GPU and 22 minutes and is far heavier to serve, while TF-IDF trains in about a minute on a CPU and is within 2.1 points. Which one to deploy depends on whether those 2 points are worth the cost.
+
+> **How DistilBERT was run:** my cloud workspace can't download pretrained models from Hugging Face, so `finetune_distilbert.py` was run on my own laptop GPU (RTX 3050, 4 GB) with mixed precision, on exactly the same train/test split. The script is also tested end-to-end in `test_text.py` with a tiny, randomly initialised DistilBERT built locally.
 
 ## How much labelled data does TF-IDF need?
 
@@ -86,15 +95,32 @@ pytest -q                 # 6 tests, including an end-to-end run of the DistilBE
    ```
 3. It prints the test accuracy and writes `results_distilbert.json`. Run `python plot_results.py` to add DistilBERT to both charts.
 
-No GPU? Use a subset on your laptop: `python finetune_distilbert.py --train-size 2000 --test-size 2000`.
+The two runs in this repo:
+```
+python finetune_distilbert.py                                       # 256 tokens, 1 epoch  -> 90.8%
+python finetune_distilbert.py --max-len 512 --epochs 2 --batch-size 8 --output results_distilbert_512.json   # -> 92.9%
+```
+
+### DistilBERT on your own NVIDIA GPU (e.g. a 4 GB laptop RTX)
+
+1. Check the GPU is visible: `nvidia-smi`
+2. Install the **CUDA build** of PyTorch. On Windows, plain `pip install torch` gives a CPU-only build. Use the command from [pytorch.org/get-started](https://pytorch.org/get-started/locally/) (pick Windows → Pip → CUDA), then check it:
+   ```
+   python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+   ```
+   This should print `True` and your GPU's name.
+3. `pip install transformers`, then `python finetune_distilbert.py`. It uses mixed precision (fp16) automatically. If you see `CUDA out of memory`, add `--batch-size 8`.
+
+No GPU at all? Use a subset on CPU: `python finetune_distilbert.py --train-size 2000 --test-size 2000`.
 
 ## What I learned
 
 1. **Always start with a TF-IDF baseline.** Fast, cheap and hard to beat; 90.8% in about a minute.
 2. **Transformers aren't magic on their own.** A small one trained from scratch on ~23k examples lost to logistic regression. Their power comes from pretraining on huge text corpora.
-3. **N-grams are a cheap way to capture local context** such as negation.
-4. **Look at your errors.** Confident mistakes revealed mislabelled data.
-5. **Deduplicate after cleaning, then split.** Near-duplicates are a common, silent source of leakage in text data.
+3. **Watch the context window.** Truncating to 256 tokens cut off 42% of reviews and erased DistilBERT's advantage. At 512 tokens it won by 2 points.
+4. **N-grams are a cheap way to capture local context** such as negation.
+5. **Look at your errors.** Confident mistakes revealed mislabelled data.
+6. **Deduplicate after cleaning, then split.** Near-duplicates are a common, silent source of leakage in text data.
 
 ## Files
 
@@ -102,7 +128,8 @@ No GPU? Use a subset on your laptop: `python finetune_distilbert.py --train-size
 - `train.py`: TF-IDF baselines, learning curve, from-scratch neural models, word weights, error analysis
 - `tiny_transformer.py`: vocabulary, a small transformer encoder and a bag-of-embeddings model in PyTorch
 - `finetune_distilbert.py`: fine-tune pretrained DistilBERT (GPU recommended)
-- `plot_results.py`: redraw the charts from saved results, including DistilBERT once it's run
+- `plot_results.py`: redraw the charts from saved results, including every DistilBERT run
+- `results_distilbert.json`, `results_distilbert_512.json`: the two DistilBERT runs
 - `test_text.py`: unit tests
 - `CONCEPTS.md`: study notes and interview questions
 
